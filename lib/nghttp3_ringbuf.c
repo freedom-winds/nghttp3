@@ -43,6 +43,10 @@ int nghttp3_ringbuf_init(nghttp3_ringbuf *rb, size_t nmemb, size_t size,
   if (nmemb) {
     assert(ispow2(nmemb));
 
+    if (size != 0 && nmemb > SIZE_MAX / size) {
+      return NGHTTP3_ERR_NOMEM;
+    }
+
     rb->buf = nghttp3_mem_malloc(mem, nmemb * size);
     if (rb->buf == NULL) {
       return NGHTTP3_ERR_NOMEM;
@@ -120,6 +124,10 @@ int nghttp3_ringbuf_reserve(nghttp3_ringbuf *rb, size_t nmemb) {
   }
 
   assert(ispow2(nmemb));
+
+  if (rb->size != 0 && nmemb > SIZE_MAX / rb->size) {
+    return NGHTTP3_ERR_NOMEM;
+  }
 
   buf = nghttp3_mem_malloc(rb->mem, nmemb * rb->size);
   if (buf == NULL) {
